@@ -1,24 +1,24 @@
 import requests
 from bs4 import BeautifulSoup
 
-def scrape_website(url):
-    try:
-        # Send a GET request to the URL
-        response = requests.get(url)
-        response.raise_for_status()  # Raise an exception for HTTP errors
+def scrape_quotes():
+    url = "http://quotes.toscrape.com"
+    response = requests.get(url)
+    soup = BeautifulSoup(response.text, "html.parser")
 
-        # Parse the HTML content using BeautifulSoup
-        soup = BeautifulSoup(response.text, 'html.parser')
-
-        # Extract the title of the page
-        title = soup.find('title').get_text()
-        print(f"The title of the page is: {title}")
-
-    except requests.exceptions.RequestException as e:
-        print(f"Error during request: {e}")
-    except Exception as e:
-        print(f"An unexpected error occurred: {e}")
+    quotes = []
+    for quote_div in soup.find_all("div", class_="quote"):
+        text = quote_div.find("span", class_="text").text
+        author = quote_div.find("small", class_="author").text
+        tags = [tag.text for tag in quote_div.find("div", class_="tags").find_all("a", class_="tag")]
+        quotes.append({"text": text, "author": author, "tags": tags})
+    
+    return quotes
 
 if __name__ == "__main__":
-    target_url = "https://quotes.toscrape.com"  # Replace with the URL you want to scrape
-    scrape_website(target_url)
+    scraped_quotes = scrape_quotes()
+    for quote in scraped_quotes:
+        print(f"Quote: {quote['text']}")
+        print(f"Author: {quote['author']}")
+        print(f"Tags: {', '.join(quote['tags'])}")
+        print("---")
