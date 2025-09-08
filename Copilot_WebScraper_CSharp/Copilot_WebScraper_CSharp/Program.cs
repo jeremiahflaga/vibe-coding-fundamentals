@@ -3,12 +3,12 @@
 using HtmlAgilityPack;
 using System.Net.Http;
 
-// Scrape quotes from http://quotes.toscrape.com and the next page
+// Scrape quotes from all pages of http://quotes.toscrape.com
 
 var url = "http://quotes.toscrape.com";
 using var httpClient = new HttpClient();
 
-for (int i = 0; i < 2 && url != null; i++)
+while (url != null)
 {
     var html = await httpClient.GetStringAsync(url);
 
@@ -17,11 +17,14 @@ for (int i = 0; i < 2 && url != null; i++)
 
     var quoteNodes = htmlDoc.DocumentNode.SelectNodes("//div[@class='quote']");
 
-    foreach (var quoteNode in quoteNodes)
+    if (quoteNodes != null)
     {
-        var text = quoteNode.SelectSingleNode(".//span[@class='text']")?.InnerText.Trim();
-        var author = quoteNode.SelectSingleNode(".//small[@class='author']")?.InnerText.Trim();
-        Console.WriteLine($"{text} — {author}");
+        foreach (var quoteNode in quoteNodes)
+        {
+            var text = quoteNode.SelectSingleNode(".//span[@class='text']")?.InnerText.Trim();
+            var author = quoteNode.SelectSingleNode(".//small[@class='author']")?.InnerText.Trim();
+            Console.WriteLine($"{text} — {author}");
+        }
     }
 
     var nextPageNode = htmlDoc.DocumentNode.SelectSingleNode("//li[@class='next']/a");
