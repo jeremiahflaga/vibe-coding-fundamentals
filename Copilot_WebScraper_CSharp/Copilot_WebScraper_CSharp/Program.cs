@@ -20,3 +20,5 @@ foreach (var quoteNode in quoteNodes)
     var author = quoteNode.SelectSingleNode(".//small[@class='author']")?.InnerText.Trim();
     Console.WriteLine($"{text} — {author}");
 }
+
+var nextPageNode = htmlDoc.DocumentNode.SelectSingleNode("//li[@class='next']/a");
